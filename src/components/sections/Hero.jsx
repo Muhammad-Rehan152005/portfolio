@@ -1,6 +1,12 @@
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowDown, Smartphone } from "lucide-react";
 import heroImage from "../../assets/hero-image.png";
+import { useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const TypewriterText = ({ text }) => {
     const letters = Array.from(text);
@@ -51,12 +57,27 @@ const TypewriterText = ({ text }) => {
 };
 
 export const Hero = () => {
-    const { scrollY } = useScroll();
-    const y1 = useTransform(scrollY, [0, 500], [0, 200]);
-    const y2 = useTransform(scrollY, [0, 500], [0, -150]);
+    const containerRef = useRef(null);
+    const textRef = useRef(null);
+    const imageRef = useRef(null);
+
+    useGSAP(() => {
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: containerRef.current,
+                start: "top top",
+                end: "bottom top",
+                scrub: true,
+            },
+        });
+
+        // Parallax Effect
+        tl.to(textRef.current, { y: 100, opacity: 0, ease: "none" }, 0);
+        tl.to(imageRef.current, { y: -150, scale: 1.1, ease: "none" }, 0);
+    }, { scope: containerRef });
 
     return (
-        <section className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
+        <section ref={containerRef} className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
             {/* Background Elements */}
             <div className="absolute inset-0 bg-background">
 
@@ -64,10 +85,7 @@ export const Hero = () => {
 
             <div className="container px-4 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                 {/* Text Content */}
-                <motion.div
-                    style={{ y: y1 }}
-                    className="flex flex-col items-center lg:items-start text-center lg:text-left"
-                >
+                <div ref={textRef} className="flex flex-col items-center lg:items-start text-center lg:text-left">
                     <motion.div
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
@@ -112,13 +130,10 @@ export const Hero = () => {
                             Contact Me
                         </a>
                     </motion.div>
-                </motion.div>
+                </div>
 
                 {/* Image Content */}
-                <motion.div
-                    style={{ y: y2 }}
-                    className="relative flex justify-center lg:justify-end"
-                >
+                <div ref={imageRef} className="relative flex justify-center lg:justify-end">
                     {/* Orange Glow Effect Behind Image */}
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-orange-500/20 rounded-full blur-[100px] -z-10" />
 
@@ -134,7 +149,7 @@ export const Hero = () => {
                             className="w-full h-auto drop-shadow-2xl"
                         />
                     </motion.div>
-                </motion.div>
+                </div>
             </div>
 
             {/* Scroll Indicator */}

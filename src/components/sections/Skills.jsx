@@ -1,5 +1,11 @@
 import { motion } from "framer-motion";
 import { Code2, PenTool, Terminal, Layout, Smartphone, Share2, Database, Globe, Cpu, Layers } from "lucide-react";
+import { useRef } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const skills = [
     { name: "Kotlin", icon: <Code2 className="w-5 h-5 text-purple-400" /> },
@@ -17,25 +23,50 @@ const skills = [
 const duplicatedSkills = [...skills, ...skills];
 
 export const Skills = () => {
+    const containerRef = useRef(null);
+    const headerRef = useRef(null);
+    const rowsRef = useRef(null);
+
+    useGSAP(() => {
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: containerRef.current,
+                start: "top 80%",
+                end: "bottom 20%",
+                toggleActions: "play none none reverse",
+            },
+        });
+
+        tl.from(headerRef.current.children, {
+            y: 50,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.2,
+            ease: "power3.out",
+        })
+            .from(rowsRef.current, {
+                opacity: 0,
+                y: 50,
+                duration: 1,
+                ease: "power2.out",
+            }, "-=0.4");
+
+    }, { scope: containerRef });
+
     return (
-        <section id="skills" className="py-24 bg-secondary/5 overflow-hidden">
+        <section ref={containerRef} id="skills" className="py-24 bg-secondary/5 overflow-hidden">
             <div className="container px-4 mx-auto mb-16">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-center"
-                >
-                    <span className="text-primary font-medium tracking-wider uppercase text-sm">Expertise</span>
-                    <h2 className="text-3xl md:text-5xl font-bold mt-2 mb-6">Skills & Technologies</h2>
-                    <p className="text-muted-foreground max-w-2xl mx-auto">
+                <div ref={headerRef} className="text-center">
+                    <span className="text-primary font-medium tracking-wider uppercase text-sm block">Expertise</span>
+                    <h2 className="text-3xl md:text-5xl font-bold mt-2 mb-6 text-foreground inline-block">Skills & Technologies</h2>
+                    <p className="text-muted-foreground max-w-2xl mx-auto block">
                         A robust toolset tailored for modern mobile development, from high-performance production code to seamless UI/UX.
                     </p>
-                </motion.div>
+                </div>
             </div>
 
             {/* Marquee Container */}
-            <div className="relative w-full flex flex-col gap-8">
+            <div ref={rowsRef} className="relative w-full flex flex-col gap-8">
                 {/* Row 1: Left to Right */}
                 <div className="flex overflow-hidden mask-linear-fade">
                     <motion.div

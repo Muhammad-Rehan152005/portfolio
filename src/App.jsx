@@ -5,7 +5,6 @@ import { Projects } from "./components/sections/Projects";
 import { Contact } from "./components/sections/Contact";
 import { Footer } from "./components/Footer";
 import { ScrollProgress } from "./components/ui/ScrollProgress";
-import { CustomCursor } from "./components/ui/CustomCursor";
 import { ParticleBackground } from "./components/ui/ParticleBackground";
 import { GradientOrbs } from "./components/ui/GradientOrbs";
 
@@ -19,7 +18,6 @@ function App() {
         description="Portfolio of Muhammad Rehan, an Android Developer specializing in Kotlin, Jetpack Compose, and Modern Android Development."
       />
       <ScrollProgress />
-      <CustomCursor />
       <GradientOrbs />
       <ParticleBackground />
       <Navbar />

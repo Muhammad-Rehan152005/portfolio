@@ -14,6 +14,7 @@ export const GradientOrbs = () => {
                     repeat: Infinity,
                     ease: "easeInOut"
                 }}
+                style={{ willChange: "transform" }}
                 className="absolute top-[-10%] left-[-10%] w-[800px] h-[800px] bg-orange-500/10 rounded-full blur-[120px]"
             />
             <motion.div
@@ -28,6 +29,7 @@ export const GradientOrbs = () => {
                     ease: "easeInOut",
                     delay: 2
                 }}
+                style={{ willChange: "transform" }}
                 className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-red-600/10 rounded-full blur-[120px]"
             />
         </div>

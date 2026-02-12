@@ -17,7 +17,7 @@ export const ParticleBackground = () => {
         resizeCanvas();
 
         const particles = [];
-        const particleCount = 100;
+        const particleCount = 40;
         const connectionDistance = 150;
 
         class Particle {

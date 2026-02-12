@@ -1,7 +1,12 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { ExternalLink, Github, X, Smartphone } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Tilt } from 'react-tilt';
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const defaultTiltOptions = {
     reverse: false,
@@ -48,50 +53,73 @@ const projects = [
 
 export const Projects = () => {
     const [selectedId, setSelectedId] = useState(null);
+    const containerRef = useRef(null);
+    const headerRef = useRef(null);
+    const gridRef = useRef(null);
+
+    useGSAP(() => {
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: containerRef.current,
+                start: "top 80%",
+                end: "bottom 20%",
+                toggleActions: "play none none reverse",
+            },
+        });
+
+        tl.from(headerRef.current.children, {
+            y: 50,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.2,
+            ease: "power3.out",
+        })
+            .from(gridRef.current.children, {
+                y: 100,
+                opacity: 0,
+                duration: 0.8,
+                stagger: 0.2,
+                ease: "power3.out",
+            }, "-=0.5");
+    }, { scope: containerRef });
+
 
     return (
-        <section id="projects" className="py-20">
+        <section ref={containerRef} id="projects" className="py-20">
             <div className="container px-4 mx-auto">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-16"
-                >
-                    <span className="text-primary font-medium tracking-wider uppercase text-sm">Portfolio</span>
-                    <h2 className="text-3xl md:text-4xl font-bold mt-2">Featured Projects</h2>
-                </motion.div>
+                <div ref={headerRef} className="text-center mb-16">
+                    <span className="text-primary font-medium tracking-wider uppercase text-sm block">Portfolio</span>
+                    <h2 className="text-3xl md:text-4xl font-bold mt-2 block">Featured Projects</h2>
+                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {projects.map((project, idx) => (
-                        <Tilt options={defaultTiltOptions} key={project.id} className="h-full">
-                            <motion.div
-                                layoutId={`card-${project.id}`}
-                                onClick={() => setSelectedId(project.id)}
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: idx * 0.1 }}
-                                className="group relative bg-card border border-white/10 rounded-2xl overflow-hidden hover:border-primary/50 transition-colors cursor-pointer h-full"
-                            >
-                                <div className={`h-48 bg-gradient-to-br ${project.gradient} opacity-20 group-hover:opacity-30 transition-opacity`} />
+                        <div key={project.id} className="h-full">
+                            <Tilt options={defaultTiltOptions} className="h-full">
+                                <motion.div
+                                    layoutId={`card-${project.id}`}
+                                    onClick={() => setSelectedId(project.id)}
+                                    className="group relative bg-card border border-white/10 rounded-2xl overflow-hidden hover:border-primary/50 transition-colors cursor-pointer h-full"
+                                >
+                                    <div className={`h-48 bg-gradient-to-br ${project.gradient} opacity-20 group-hover:opacity-30 transition-opacity`} />
 
-                                <div className="p-6">
-                                    <motion.h3 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors">{project.title}</motion.h3>
-                                    <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
-                                        {project.description}
-                                    </p>
+                                    <div className="p-6">
+                                        <motion.h3 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors">{project.title}</motion.h3>
+                                        <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
+                                            {project.description}
+                                        </p>
 
-                                    <div className="flex flex-wrap gap-2 mb-6">
-                                        {project.tags.map((tag) => (
-                                            <span key={tag} className="text-xs px-2 py-1 rounded bg-secondary text-secondary-foreground">
-                                                {tag}
-                                            </span>
-                                        ))}
+                                        <div className="flex flex-wrap gap-2 mb-6">
+                                            {project.tags.map((tag) => (
+                                                <span key={tag} className="text-xs px-2 py-1 rounded bg-secondary text-secondary-foreground">
+                                                    {tag}
+                                                </span>
+                                            ))}
+                                        </div>
                                     </div>
-                                </div>
-                            </motion.div>
-                        </Tilt>
+                                </motion.div>
+                            </Tilt>
+                        </div>
                     ))}
                 </div>
 
